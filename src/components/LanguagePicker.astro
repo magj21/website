@@ -1,0 +1,54 @@
+---
+/**
+ * Language switcher — links to the current route in every supported locale.
+ * Uses <a> elements so it works without JavaScript and is crawlable.
+ */
+import { LOCALES, LOCALE_LABELS } from '../consts';
+import { getLocaleFromUrl, getRouteFromUrl, localizePath } from '../i18n/utils';
+
+const current = getLocaleFromUrl(Astro.url);
+const route = getRouteFromUrl(Astro.url);
+const { t } = Astro.props;
+---
+
+<nav class="lang" aria-label={t('lang.label')}>
+  <ul>
+    {
+      LOCALES.map((locale) => (
+        <li>
+          <a
+            href={localizePath(locale, route)}
+            hreflang={locale}
+            lang={locale}
+            aria-current={locale === current ? 'true' : undefined}
+          >
+            {LOCALE_LABELS[locale]}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>
+
+<style>
+  .lang ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .lang a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.875rem;
+  }
+  .lang a:hover {
+    color: var(--text);
+  }
+  .lang a[aria-current='true'] {
+    color: var(--text);
+    font-weight: 600;
+  }
+</style>

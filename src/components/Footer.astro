@@ -1,0 +1,35 @@
+---
+import { SITE, type Locale } from '../consts';
+import { useTranslations } from '../i18n/utils';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="bar">
+    <p>© {year} {SITE.name}. {t('footer.rights')}</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    border-top: 1px solid var(--border);
+    margin-top: 4rem;
+  }
+  .bar {
+    max-width: var(--measure);
+    margin-inline: auto;
+    padding: 1.5rem 1.25rem;
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
+  .bar p {
+    margin: 0;
+  }
+</style>

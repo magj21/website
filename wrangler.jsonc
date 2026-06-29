@@ -1,0 +1,30 @@
+{
+  // Cloudflare Workers configuration — Workers Static Assets.
+  // Docs: https://developers.cloudflare.com/workers/static-assets/
+  "$schema": "node_modules/wrangler/config-schema.json",
+
+  // Must match the connected Worker in your Cloudflare account.
+  "name": "website",
+
+  // Keep current so you get the latest runtime features. Bump as you like.
+  "compatibility_date": "2026-06-29",
+
+  // This is a static-only deployment: Cloudflare serves the pre-rendered
+  // `dist/` directly from the edge, so no Worker script (`main`) is needed.
+  "assets": {
+    "directory": "./dist",
+    // Redirect/normalize the trailing slash on HTML routes (e.g. `/en/about`).
+    "html_handling": "auto-trailing-slash",
+    // Serve the pre-rendered `dist/404.html` for unmatched routes.
+    "not_found_handling": "404-page"
+  }
+
+  // --- Enabling SSR / on-demand rendering later ---------------------------
+  // 1. npm i @astrojs/cloudflare
+  // 2. astro.config.mjs: add `adapter: cloudflare()` and set per-route
+  //    `export const prerender = false` where you need server rendering.
+  // 3. Uncomment below so Cloudflare runs your Worker for non-asset requests:
+  // "main": "./dist/_worker.js/index.js",
+  // "compatibility_flags": ["nodejs_compat"],
+  // "assets": { "directory": "./dist", "binding": "ASSETS" }
+}

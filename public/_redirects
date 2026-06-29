@@ -1,0 +1,7 @@
+# Cloudflare Workers Static Assets redirects.
+# https://developers.cloudflare.com/workers/static-assets/redirects/
+#
+# Send the bare root to the default locale. Update the target if you change
+# DEFAULT_LOCALE in src/consts.ts. For Accept-Language based detection you would
+# need an SSR Worker (see README).
+/    /en/    301

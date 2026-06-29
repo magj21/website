@@ -1,0 +1,69 @@
+---
+import { SITE, type Locale } from '../consts';
+import { useTranslations, localizePath } from '../i18n/utils';
+import LanguagePicker from './LanguagePicker.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+
+const nav = [
+  { href: localizePath(locale, ''), label: t('nav.home') },
+  { href: localizePath(locale, 'about'), label: t('nav.about') },
+];
+---
+
+<header class="site-header">
+  <div class="bar">
+    <a class="brand" href={localizePath(locale, '')}>{SITE.name}</a>
+    <nav class="primary" aria-label="Primary">
+      <ul>
+        {nav.map((item) => (
+          <li><a href={item.href}>{item.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+    <LanguagePicker t={t} />
+  </div>
+</header>
+
+<style>
+  .site-header {
+    border-bottom: 1px solid var(--border);
+  }
+  .bar {
+    max-width: var(--measure);
+    margin-inline: auto;
+    padding: 1rem 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+  }
+  .brand {
+    font-weight: 700;
+    font-size: 1.125rem;
+    text-decoration: none;
+    color: var(--text);
+  }
+  .primary {
+    margin-right: auto;
+  }
+  .primary ul {
+    display: flex;
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .primary a {
+    color: var(--muted);
+    text-decoration: none;
+  }
+  .primary a:hover {
+    color: var(--text);
+  }
+</style>

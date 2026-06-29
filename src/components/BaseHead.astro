@@ -1,0 +1,113 @@
+---
+/**
+ * BaseHead — all per-page SEO metadata in one place.
+ *
+ * Renders: charset/viewport, title + description, canonical URL, hreflang
+ * alternates (+ x-default), Open Graph, Twitter cards, robots directives,
+ * theme-color, favicons, sitemap link and JSON-LD structured data.
+ */
+import { SITE, DEFAULT_LOCALE, OG_LOCALES, type Locale } from '../consts';
+import { getAlternateLinks, localizePath } from '../i18n/utils';
+
+interface Props {
+  locale: Locale;
+  title: string;
+  description: string;
+  /** Open Graph image; absolute path or full URL. Defaults to SITE.ogImage. */
+  image?: string;
+  /** Open Graph type. */
+  type?: 'website' | 'article';
+  /** Set true to keep a page out of search indexes. */
+  noindex?: boolean;
+}
+
+const {
+  locale,
+  title,
+  description,
+  image = SITE.ogImage,
+  type = 'website',
+  noindex = false,
+} = Astro.props;
+
+const site = Astro.site;
+const canonical = new URL(Astro.url.pathname, site).href;
+const ogImage = new URL(image, site).href;
+const alternates = getAlternateLinks(Astro.url, site);
+const xDefault = new URL(localizePath(DEFAULT_LOCALE, ''), site).href;
+const sitemapUrl = new URL('sitemap-index.xml', site).href;
+const fullTitle = title === SITE.name ? title : `${title} · ${SITE.name}`;
+
+// Structured data: identify the site/organization for rich results.
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      '@id': `${site}#website`,
+      url: site?.href,
+      name: SITE.name,
+      description,
+      inLanguage: locale,
+      publisher: { '@id': `${site}#organization` },
+    },
+    {
+      '@type': 'Organization',
+      '@id': `${site}#organization`,
+      name: SITE.name,
+      url: site?.href,
+      logo: new URL('/favicon.svg', site).href,
+    },
+  ],
+};
+---
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="generator" content={Astro.generator} />
+
+<title>{fullTitle}</title>
+<meta name="description" content={description} />
+
+{/* Canonical + alternate languages */}
+<link rel="canonical" href={canonical} />
+{alternates.map(({ locale: l, href }) => (
+  <link rel="alternate" hreflang={l} href={href} />
+))}
+<link rel="alternate" hreflang="x-default" href={xDefault} />
+
+{/* Robots */}
+<meta
+  name="robots"
+  content={noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large'}
+/>
+
+{/* Open Graph */}
+<meta property="og:type" content={type} />
+<meta property="og:site_name" content={SITE.name} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={ogImage} />
+<meta property="og:locale" content={OG_LOCALES[locale]} />
+{alternates
+  .filter((a) => a.locale !== locale)
+  .map((a) => <meta property="og:locale:alternate" content={OG_LOCALES[a.locale]} />)}
+
+{/* Twitter / X */}
+<meta name="twitter:card" content="summary_large_image" />
+{SITE.twitter && <meta name="twitter:site" content={SITE.twitter} />}
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={ogImage} />
+
+{/* Icons + chrome */}
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<meta name="theme-color" content={SITE.themeColor} />
+<meta name="color-scheme" content="light dark" />
+
+{/* Discovery */}
+<link rel="sitemap" type="application/xml" href={sitemapUrl} />
+
+{/* Structured data */}
+<script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)} />

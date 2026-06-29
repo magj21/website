@@ -1,0 +1,36 @@
+---
+import { DEFAULT_LOCALE } from '../consts';
+import { useTranslations, localizePath } from '../i18n/utils';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+// Served by Cloudflare for unmatched routes (assets.not_found_handling: "404-page").
+const lang = DEFAULT_LOCALE;
+const t = useTranslations(lang);
+---
+
+<BaseLayout
+  locale={lang}
+  title={t('notfound.title')}
+  description={t('notfound.body')}
+  noindex={true}
+>
+  <section class="notfound">
+    <p class="code">404</p>
+    <h1>{t('notfound.heading')}</h1>
+    <p>{t('notfound.body')}</p>
+    <a class="button" href={localizePath(lang, '')}>{t('notfound.home')}</a>
+  </section>
+</BaseLayout>
+
+<style>
+  .notfound {
+    padding: 4rem 0;
+    text-align: center;
+  }
+  .code {
+    font-size: 4rem;
+    font-weight: 800;
+    color: var(--muted);
+    margin: 0;
+  }
+</style>
